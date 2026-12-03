@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { enterEnd } from "@/lib/enterAnimation";
 import { DocsTocAd } from "@/components/ad/AdBanner";
 
 type TocItem = {
@@ -50,7 +51,7 @@ export default function PageToc({ items, onItemClick }: PageTocProps) {
 	};
 
 	return (
-		<nav className='hidden xl:block w-48 shrink-0 sticky top-[100px] self-start max-h-[calc(100vh-120px)] overflow-y-auto'>
+		<nav className={`${enterEnd} delay-200 hidden xl:block w-48 shrink-0 sticky top-[92px] self-start max-h-[calc(100vh-120px)] overflow-y-auto`}>
 			<div className='px-3 pt-3 pb-2'>
 				<div className='text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.12em] mb-3'>
 					On this page

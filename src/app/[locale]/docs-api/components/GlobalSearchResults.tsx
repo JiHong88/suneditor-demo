@@ -53,77 +53,73 @@ export default function GlobalSearchResults({ results, query, onSelect }: Global
 
   if (results.length === 0) {
     return (
-      <div className="flex-1 overflow-y-auto bg-background">
-        <div className="max-w-3xl mx-auto p-8">
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4 opacity-20">?</div>
-            <h2 className="text-xl font-semibold text-muted-foreground mb-2">{t("noResults")}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t("noMatchesFor")} &quot;<span className="font-medium text-foreground">{query}</span>&quot;
-            </p>
-          </div>
+      <div>
+        <div className="text-center py-20">
+          <div className="text-6xl mb-4 opacity-20">?</div>
+          <h2 className="text-xl font-semibold text-muted-foreground mb-2">{t("noResults")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("noMatchesFor")} &quot;<span className="font-medium text-foreground">{query}</span>&quot;
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-background">
-      <div className="max-w-3xl mx-auto p-8">
-        <div className="mb-6">
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{results.length}</span> {t("resultsIn")}{" "}
-            <span className="font-medium text-foreground">{grouped.size}</span> {t("sections")}
-          </p>
-        </div>
+    <div>
+      <div className="mb-6">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{results.length}</span> {t("resultsIn")}{" "}
+          <span className="font-medium text-foreground">{grouped.size}</span> {t("sections")}
+        </p>
+      </div>
 
-        <div className="space-y-8">
-          {Array.from(grouped.entries()).map(([groupTitle, items]) => (
-            <div key={groupTitle}>
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                  {groupTitle}
-                </h3>
-                <Badge variant="secondary" className="text-xs">
-                  {items.length}
-                </Badge>
-              </div>
-              <div className="space-y-1">
-                {items.map((item) => {
-                  const Icon = kindIcons[item.kind];
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => onSelect(item.sectionId, item.id)}
-                      className="w-full text-start px-4 py-3 rounded-lg hover:bg-muted/50 transition-colors group flex items-start gap-3"
-                    >
-                      <div className={`mt-0.5 p-1.5 rounded-md border ${kindColors[item.kind]}`}>
-                        <Icon className="h-3.5 w-3.5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <code className="text-sm font-bold font-mono text-foreground group-hover:text-primary transition-colors">
-                            <HighlightMatch text={item.name} query={query} />
-                          </code>
-                          {item.returns && (
-                            <span className="text-xs text-muted-foreground font-mono">
-                              → {item.returns}
-                            </span>
-                          )}
-                        </div>
-                        {item.description && item.description !== "/" && (
-                          <p className="text-xs text-muted-foreground line-clamp-1">
-                            <HighlightMatch text={item.description} query={query} />
-                          </p>
+      <div className="space-y-8">
+        {Array.from(grouped.entries()).map(([groupTitle, items]) => (
+          <div key={groupTitle}>
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b">
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                {groupTitle}
+              </h3>
+              <Badge variant="secondary" className="text-xs">
+                {items.length}
+              </Badge>
+            </div>
+            <div className="space-y-1">
+              {items.map((item) => {
+                const Icon = kindIcons[item.kind];
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => onSelect(item.sectionId, item.id)}
+                    className="w-full text-start px-4 py-3 rounded-lg hover:bg-muted/50 transition-colors group flex items-start gap-3"
+                  >
+                    <div className={`mt-0.5 p-1.5 rounded-md border ${kindColors[item.kind]}`}>
+                      <Icon className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <code className="text-sm font-bold font-mono text-foreground group-hover:text-primary transition-colors">
+                          <HighlightMatch text={item.name} query={query} />
+                        </code>
+                        {item.returns && (
+                          <span className="text-xs text-muted-foreground font-mono">
+                            → {item.returns}
+                          </span>
                         )}
                       </div>
-                    </button>
-                  );
-                })}
-              </div>
+                      {item.description && item.description !== "/" && (
+                        <p className="text-xs text-muted-foreground line-clamp-1">
+                          <HighlightMatch text={item.description} query={query} />
+                        </p>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );

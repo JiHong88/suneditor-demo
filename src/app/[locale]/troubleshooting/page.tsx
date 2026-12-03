@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { enterUp } from "@/lib/enterAnimation";
 import { SUNEDITOR_VERSION } from "@/store/version";
 import { TROUBLESHOOTING_CATEGORIES, TROUBLESHOOTING_ITEMS, TROUBLESHOOTING_VERIFIED_VERSION } from "@/data/troubleshooting";
 import TroubleshootingList, { PrefilledIssueLink, type ResolvedItem } from "./_components/TroubleshootingList";
@@ -48,14 +49,14 @@ export default function TroubleshootingPage({ params }: { params: Promise<{ loca
 	return (
 		<div className='min-h-screen'>
 			<section className='container mx-auto px-6 py-12'>
-				<div className='mx-auto max-w-3xl text-center'>
+				<div className={`${enterUp} mx-auto max-w-3xl text-center`}>
 					<h1 className='text-4xl font-bold tracking-tight md:text-5xl'>{t("title")}</h1>
 					<p className='mt-4 text-lg text-muted-foreground'>{t("subtitle")}</p>
 					<p className='mt-3 text-xs text-muted-foreground'>{t("verified", { version: TROUBLESHOOTING_VERIFIED_VERSION })}</p>
 				</div>
 			</section>
 
-			<div className='container mx-auto max-w-4xl px-6 pb-20'>
+			<div className={`${enterUp} delay-100 container mx-auto max-w-4xl px-6 pb-20`}>
 				<TroubleshootingList items={items} categories={TROUBLESHOOTING_CATEGORIES} labels={labels} version={SUNEDITOR_VERSION} />
 
 				<section className='mt-16 rounded-lg border bg-muted/30 p-6 text-center'>

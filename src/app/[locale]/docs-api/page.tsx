@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Search, X } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
+import { enterUp, enterStart } from "@/lib/enterAnimation";
 import { Badge } from "@/components/ui/badge";
 import ApiSidebar from "./components/ApiSidebar";
 import ApiContent from "./components/ApiContent";
@@ -183,95 +184,87 @@ export default function DocsApiPage() {
 	const isSearching = searchQuery.trim().length > 0;
 
 	return (
-		<div className='min-h-screen flex flex-col'>
-			{/* Header */}
-			<div className='border-b bg-background/95 backdrop-blur sticky top-0 z-10'>
-				<div className='container mx-auto px-4 md:px-6 py-3 md:py-4'>
-					<div className='flex items-center gap-3 md:gap-4'>
-						{/* Mobile sidebar trigger */}
-						<MobileSidebar items={sidebarItems} selectedId={selectedId} onSelect={setSelectedId} />
+		<div className='min-h-screen pb-20'>
+			<section className='mx-auto w-full max-w-7xl px-4 sm:px-6 pb-8 pt-10'>
+				{/* Header */}
+				<div className={`${enterUp} mb-8`}>
+					<div className='flex items-center gap-2'>
+						<h1 className='text-2xl sm:text-3xl font-bold'>{t("title")}</h1>
+						<Badge variant='secondary'>v{apiDocs.version}</Badge>
+					</div>
+				</div>
 
-						{/* Title */}
-						<div className='shrink-0'>
-							<div className='flex items-center gap-2'>
-								<h1 className='text-lg md:text-2xl font-bold'>{t("title")}</h1>
-								<Badge variant='secondary' className='text-[10px] md:text-xs'>
-									v{apiDocs.version}
-								</Badge>
-							</div>
-						</div>
-
-						{/* Search */}
-						<div className='relative flex-1 max-w-md ms-auto'>
-							<Search className='absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground' />
-							<input
-								ref={searchInputRef}
-								type='text'
-								placeholder={t("searchPlaceholder")}
-								className='w-full ps-9 pe-20 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring'
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-							/>
-							<div className='absolute end-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5'>
-								{searchQuery ? (
+				{/* Search + Mobile menu */}
+				<div className={`${enterUp} delay-50 flex items-center gap-2 mb-6 max-w-xl`}>
+					<MobileSidebar items={sidebarItems} selectedId={selectedId} onSelect={handleSidebarSelect} />
+					<div className='relative flex-1'>
+						<Search className='absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground' />
+						<input
+							ref={searchInputRef}
+							type='text'
+							placeholder={t("searchPlaceholder")}
+							className='w-full h-10 rounded-lg border border-input bg-background ps-10 pe-24 text-sm outline-none focus:ring-2 focus:ring-ring'
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+						/>
+						<div className='absolute end-3 top-1/2 -translate-y-1/2 flex items-center gap-2'>
+							{searchQuery ? (
+								<>
+									<span className='text-xs text-muted-foreground'>
+										{searchResults.length} {t("resultsFound")}
+									</span>
 									<button
 										onClick={() => setSearchQuery("")}
 										className='text-muted-foreground hover:text-foreground transition-colors'
 									>
-										<X className='h-4 w-4' />
+										<X className='size-4' />
 									</button>
-								) : (
-									<kbd className='hidden md:flex items-center text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded border'>/</kbd>
-								)}
+								</>
+							) : (
+								<kbd className='hidden md:flex items-center text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded border'>/</kbd>
+							)}
+						</div>
+					</div>
+				</div>
+
+				{/* Layout */}
+				<div className='flex gap-8'>
+					<aside className={`${enterStart} delay-100 hidden lg:block w-60 shrink-0`}>
+						<div ref={sidebarRef} className='sticky top-[92px] max-h-[calc(100vh-5rem)] overflow-y-auto pe-2'>
+							<ApiSidebar items={sidebarItems} selectedId={selectedId} onSelect={handleSidebarSelect} />
+							<div className='border-t mt-2.5 px-2 pb-32'>
+								<DocsSidebarAd />
 							</div>
 						</div>
-					</div>
+					</aside>
 
-					{/* Search result count */}
-					{isSearching && (
-						<div className='mt-2 text-xs text-muted-foreground'>
-							{searchResults.length} {t("resultsFound")}
-						</div>
+					<main className={`${enterUp} delay-150 flex-1 min-w-0`}>
+						{isSearching ? (
+							<GlobalSearchResults results={searchResults} query={searchQuery} onSelect={handleSearchSelect} />
+						) : selectedId === "types" && apiDocs.structure.types && "items" in apiDocs.structure.types ? (
+							<TypesContent
+								title={apiDocs.structure.types.title}
+								description={apiDocs.structure.types.description}
+								types={apiDocs.structure.types.items}
+							/>
+						) : contentData ? (
+							<ApiContent
+								title={contentData.title}
+								description={contentData.description}
+								methods={contentData.methods}
+								getters={contentData.getters}
+								prefix={contentData.prefix}
+								onNavigate={handleSidebarSelect}
+							/>
+						) : null}
+					</main>
+
+					{/* Right TOC + ad — xl only */}
+					{!isSearching && selectedId !== "types" && contentData && (
+						<PageToc items={tocItems} onItemClick={(id) => updateUrl(selectedId, id)} />
 					)}
 				</div>
-			</div>
-
-			{/* Main Content */}
-			<div className='flex flex-1 min-h-0'>
-				{/* Desktop sidebar */}
-				<div
-					ref={sidebarRef}
-					className='hidden md:block w-60 lg:w-64 shrink-0 border-e bg-background sticky top-[91px] self-start max-h-[calc(100vh-91px)] overflow-y-auto'
-				>
-					<ApiSidebar items={sidebarItems} selectedId={selectedId} onSelect={handleSidebarSelect} />
-					<div className="border-t mt-2.5 px-2 pb-32">
-						<DocsSidebarAd />
-					</div>
-				</div>
-
-				{/* Content area */}
-				{isSearching ? (
-					<GlobalSearchResults results={searchResults} query={searchQuery} onSelect={handleSearchSelect} />
-				) : selectedId === "types" && apiDocs.structure.types && "items" in apiDocs.structure.types ? (
-					<TypesContent
-						title={apiDocs.structure.types.title}
-						description={apiDocs.structure.types.description}
-						types={apiDocs.structure.types.items}
-					/>
-				) : contentData ? (
-					<>
-						<ApiContent
-							title={contentData.title}
-							description={contentData.description}
-							methods={contentData.methods}
-							getters={contentData.getters}
-							prefix={contentData.prefix}
-							onNavigate={handleSidebarSelect}
-						/>
-						<PageToc items={tocItems} onItemClick={(id) => updateUrl(selectedId, id)} />
-					</>
-				) : null}
-			</div>
+			</section>
 		</div>
 	);
 }

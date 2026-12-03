@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, ExternalLink, Github, Package } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { enterUp } from "@/lib/enterAnimation";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
@@ -43,7 +44,7 @@ export default async function ReactGuidePage({ params }: Props) {
 			<Breadcrumbs locale={locale} trail={[{ name: "React", path: "/react" }]} />
 			<JsonLd data={reactPackageSchema(locale)} />
 
-			<section className='container mx-auto max-w-4xl px-6 pt-12 pb-8'>
+			<section className={`${enterUp} container mx-auto max-w-4xl px-6 pt-12 pb-8`}>
 				<div className='flex flex-wrap items-center gap-3'>
 					<h1 className='text-4xl font-bold tracking-tight md:text-5xl'>{t("title")}</h1>
 					<span className='rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 font-mono text-xs text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300'>
@@ -75,7 +76,7 @@ export default async function ReactGuidePage({ params }: Props) {
 				<p className='mt-6 border-t pt-4 text-xs text-muted-foreground'>{t("readmeNote")}</p>
 			</section>
 
-			<section className='container mx-auto max-w-4xl px-6 pb-20'>
+			<section className={`${enterUp} delay-100 container mx-auto max-w-4xl px-6 pb-20`}>
 				{readme ? (
 					<MarkdownRenderer content={readme} />
 				) : (

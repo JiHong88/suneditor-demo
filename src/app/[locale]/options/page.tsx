@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Search, ChevronRight, Settings2, Puzzle, Layers, Menu } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { enterUp, enterStart, enterEnd } from "@/lib/enterAnimation";
 import { useOptDesc } from "@/hooks/useOptDesc";
 import apiDocsEn from "@/data/api/api-docs.en.json";
 import { DocDescription } from "@/lib/docDescription";
@@ -523,7 +524,7 @@ function OptionsToc({ sections, activeCategory }: { sections: SidebarSection[]; 
 	if (activeCatOptions.length === 0) return null;
 
 	return (
-		<nav className="hidden xl:block w-48 shrink-0 sticky top-[92px] self-start max-h-[calc(100vh-120px)] overflow-y-auto">
+		<nav className={`${enterEnd} delay-200 hidden xl:block w-48 shrink-0 sticky top-[92px] self-start max-h-[calc(100vh-120px)] overflow-y-auto`}>
 			<div className="px-3 pt-3 pb-2">
 				<div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.12em] mb-3 truncate" title={activeCatLabel}>
 					{activeCatLabel}
@@ -624,7 +625,7 @@ export default function OptionsPage() {
 		<div className="min-h-screen pb-20">
 			<section className="mx-auto w-full max-w-7xl px-4 sm:px-6 pb-8 pt-10">
 				{/* Header */}
-				<div className="mb-8">
+				<div className={`${enterUp} mb-8`}>
 					<h1 className="text-2xl sm:text-3xl font-bold mb-2">{t("title")}</h1>
 					<p className="text-muted-foreground text-sm">{t("description")}</p>
 					<div className="flex items-center gap-4 mt-3 flex-wrap">
@@ -638,7 +639,7 @@ export default function OptionsPage() {
 				</div>
 
 				{/* Search + Mobile menu */}
-				<div className="flex items-center gap-2 mb-6 max-w-xl">
+				<div className={`${enterUp} delay-50 flex items-center gap-2 mb-6 max-w-xl`}>
 					<MobileOptionsSidebar sections={filteredSections} activeId={activeCategory} onSelect={(id) => { scrollTo(id); }} expandedSections={expandedSections} onToggleSection={toggleSection} title={t("title")} />
 					<div className="relative flex-1">
 						<Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -650,7 +651,7 @@ export default function OptionsPage() {
 
 				{/* Layout */}
 				<div className="flex gap-8">
-					<aside className="hidden lg:block w-60 shrink-0">
+					<aside className={`${enterStart} delay-100 hidden lg:block w-60 shrink-0`}>
 						<div ref={sidebarRef} className={cn("sticky max-h-[calc(100vh-5rem)] overflow-y-auto pr-2", SIDEBAR_TOP)}>
 							<Sidebar sections={filteredSections} activeId={activeCategory} onSelect={scrollTo} expandedSections={expandedSections} onToggleSection={toggleSection} />
 							<div className="border-t mt-2.5 px-2 pb-32">
@@ -659,7 +660,7 @@ export default function OptionsPage() {
 						</div>
 					</aside>
 
-					<main ref={contentRef} className="flex-1 min-w-0 space-y-14">
+					<main ref={contentRef} className={`${enterUp} delay-150 flex-1 min-w-0 space-y-14`}>
 						{filteredSections.length === 0 ? (
 							<p className="text-muted-foreground text-sm py-12 text-center">{t("noResults")}</p>
 						) : (

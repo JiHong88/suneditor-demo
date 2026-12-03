@@ -239,92 +239,90 @@ function MethodCard({ method, prefix, onNavigate }: { method: Method; prefix: st
 export default function ApiContent({ title, description, methods, getters, prefix, onNavigate }: ApiContentProps) {
   const t = useTranslations("DocsApi");
   return (
-    <div className="flex-1 overflow-y-auto bg-background">
-      <div className="max-w-4xl mx-auto p-6 md:p-8">
-        {/* Header */}
-        <div className="mb-8 pb-6 border-b">
-          <h1 className="text-2xl md:text-3xl font-bold mb-3">{title}</h1>
-          {description && (
-            <div className="bg-muted/50 rounded-lg p-4 mb-4 border-s-4 border-primary space-y-2">
-              {description.split("\n\n").map((para, i) => (
-                <p key={i} className="text-sm text-muted-foreground leading-relaxed">{highlightInline(para)}</p>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-3">
-            <Badge variant="secondary">
-              {methods.length} {methods.length === 1 ? t("method") : t("methods")}
-            </Badge>
-            {getters && getters.length > 0 && (
-              <Badge variant="outline" className="text-violet-600 dark:text-violet-400 border-violet-300 dark:border-violet-400/40">
-                {getters.length} getter{getters.length > 1 ? "s" : ""}
-              </Badge>
-            )}
-            <span className="text-xs text-muted-foreground">
-              {t("prefix")} <code className="font-mono bg-muted px-1.5 py-0.5 rounded">{prefix}</code>
-            </span>
+    <div>
+      {/* Header */}
+      <div className="mb-8 pb-6 border-b">
+        <h2 className="text-2xl font-bold mb-3">{title}</h2>
+        {description && (
+          <div className="bg-muted/50 rounded-lg p-4 mb-4 border-s-4 border-primary space-y-2">
+            {description.split("\n\n").map((para, i) => (
+              <p key={i} className="text-sm text-muted-foreground leading-relaxed">{highlightInline(para)}</p>
+            ))}
           </div>
+        )}
+        <div className="flex items-center gap-3">
+          <Badge variant="secondary">
+            {methods.length} {methods.length === 1 ? t("method") : t("methods")}
+          </Badge>
+          {getters && getters.length > 0 && (
+            <Badge variant="outline" className="text-violet-600 dark:text-violet-400 border-violet-300 dark:border-violet-400/40">
+              {getters.length} getter{getters.length > 1 ? "s" : ""}
+            </Badge>
+          )}
+          <span className="text-xs text-muted-foreground">
+            {t("prefix")} <code className="font-mono bg-muted px-1.5 py-0.5 rounded">{prefix}</code>
+          </span>
         </div>
+      </div>
 
-        {/* Getters */}
-        {getters && getters.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              Getters
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-violet-600 dark:text-violet-400">get</Badge>
-            </h2>
-            <div className="rounded-xl border overflow-hidden divide-y">
-              {getters.map((g) => (
-                <div
-                  key={g.name}
-                  id={`${prefix}${g.name}`.replace(/\.$/, "")}
-                  className="flex items-start gap-3 px-4 py-3 hover:bg-muted/20 transition-colors scroll-mt-24"
-                >
-                  <code className="font-mono font-semibold text-sm text-green-600 dark:text-green-400 shrink-0 min-w-[140px]">
-                    .{g.name}
+      {/* Getters */}
+      {getters && getters.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+            Getters
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-violet-600 dark:text-violet-400">get</Badge>
+          </h2>
+          <div className="rounded-xl border overflow-hidden divide-y">
+            {getters.map((g) => (
+              <div
+                key={g.name}
+                id={`${prefix}${g.name}`.replace(/\.$/, "")}
+                className="flex items-start gap-3 px-4 py-3 hover:bg-muted/20 transition-colors scroll-mt-24"
+              >
+                <code className="font-mono font-semibold text-sm text-green-600 dark:text-green-400 shrink-0 min-w-[140px]">
+                  .{g.name}
+                </code>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <code className="text-xs font-mono px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-400/10 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-400/30">
+                    {g.returns}
                   </code>
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <code className="text-xs font-mono px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-400/10 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-400/30">
-                      {g.returns}
-                    </code>
-                    {g.description && (
-                      <p className="text-xs text-muted-foreground">{g.description}</p>
-                    )}
-                  </div>
-                  {g.linkedAs && (
-                    <button
-                      className="shrink-0 text-[11px] flex items-center gap-1 hover:underline cursor-pointer"
-                      onClick={() => {
-                        onNavigate?.(linkedAsToSectionId(g.linkedAs!));
-                      }}
-                    >
-                      <span className="text-primary">→</span>
-                      <code className="font-mono text-primary font-medium">{g.linkedAs}</code>
-                    </button>
+                  {g.description && (
+                    <p className="text-xs text-muted-foreground">{g.description}</p>
                   )}
                 </div>
-              ))}
-            </div>
+                {g.linkedAs && (
+                  <button
+                    className="shrink-0 text-[11px] flex items-center gap-1 hover:underline cursor-pointer"
+                    onClick={() => {
+                      onNavigate?.(linkedAsToSectionId(g.linkedAs!));
+                    }}
+                  >
+                    <span className="text-primary">→</span>
+                    <code className="font-mono text-primary font-medium">{g.linkedAs}</code>
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
-        )}
-
-        {/* Methods */}
-        <div className="space-y-3">
-          {methods.map((method, idx) => (
-            <MethodCard key={idx} method={method} prefix={prefix} onNavigate={onNavigate} />
-          ))}
         </div>
+      )}
 
-        {methods.length === 0 && !getters?.length && (
-          <div className="text-center py-16 text-muted-foreground">
-            <div className="text-4xl mb-3 opacity-20">{ }</div>
-            <p>{t("noMethods")}</p>
-          </div>
-        )}
-
-        {/* Bottom padding for comfortable scrolling */}
-        <div className="h-[30vh]" />
+      {/* Methods */}
+      <div className="space-y-3">
+        {methods.map((method, idx) => (
+          <MethodCard key={idx} method={method} prefix={prefix} onNavigate={onNavigate} />
+        ))}
       </div>
+
+      {methods.length === 0 && !getters?.length && (
+        <div className="text-center py-16 text-muted-foreground">
+          <div className="text-4xl mb-3 opacity-20">{ }</div>
+          <p>{t("noMethods")}</p>
+        </div>
+      )}
+
+      {/* Bottom padding for comfortable scrolling */}
+      <div className="h-[30vh]" />
     </div>
   );
 }

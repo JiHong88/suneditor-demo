@@ -87,44 +87,42 @@ export default function TypesContent({ title, description, types }: TypesContent
   );
 
   return (
-    <div className="flex-1 overflow-y-auto bg-background">
-      <div className="max-w-4xl mx-auto p-6 md:p-8">
-        {/* Header */}
-        <div className="mb-8 pb-6 border-b">
-          <h1 className="text-2xl md:text-3xl font-bold mb-3">{title}</h1>
-          {description && (
-            <div className="bg-muted/50 rounded-lg p-4 mb-4 border-s-4 border-primary">
-              <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
-            </div>
-          )}
-          <Badge variant="secondary">{types.length} {t("types")}</Badge>
-        </div>
-
-        {/* Search */}
-        <div className="mb-6 relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder={t("filterTypes")}
-            className="w-full ps-9 pe-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        {/* Types List */}
-        <div className="space-y-4">
-          {filteredTypes.map((type, idx) => (
-            <TypeCard key={idx} type={type} />
-          ))}
-        </div>
-
-        {filteredTypes.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <p>{t("noTypes")}</p>
+    <div>
+      {/* Header */}
+      <div className="mb-8 pb-6 border-b">
+        <h2 className="text-2xl font-bold mb-3">{title}</h2>
+        {description && (
+          <div className="bg-muted/50 rounded-lg p-4 mb-4 border-s-4 border-primary">
+            <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
           </div>
         )}
+        <Badge variant="secondary">{types.length} {t("types")}</Badge>
       </div>
+
+      {/* Search */}
+      <div className="mb-6 relative">
+        <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder={t("filterTypes")}
+          className="w-full ps-9 pe-4 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
+      {/* Types List */}
+      <div className="space-y-4">
+        {filteredTypes.map((type, idx) => (
+          <TypeCard key={idx} type={type} />
+        ))}
+      </div>
+
+      {filteredTypes.length === 0 && (
+        <div className="text-center py-16 text-muted-foreground">
+          <p>{t("noTypes")}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export default function MobileSidebar({ items, selectedId, onSelect }: MobileSid
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden shrink-0">
+        <Button variant="ghost" size="icon" className="lg:hidden shrink-0">
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
