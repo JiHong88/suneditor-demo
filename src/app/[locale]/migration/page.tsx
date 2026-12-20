@@ -6,125 +6,8 @@ import { ArrowRight, Search, Copy, Check, AlertTriangle, Trash2, Info } from "lu
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import TroubleshootingHint from "@/components/common/TroubleshootingHint";
-import { OPTION_MAP, BUTTON_MAP, EVENT_MAP } from "@/data/v2-to-v3-options";
-
-type ConvertedLine = {
-	original: string;
-	converted: string;
-	status: "converted" | "removed" | "unchanged" | "unknown";
-	note?: string;
-};
-
-/** Try to convert a v2 option object string to v3 */
-function convertV2Options(input: string): { lines: ConvertedLine[]; v3Output: string } {
-	const lines: ConvertedLine[] = [];
-	// Nested plugin options collector: { image: { uploadUrl: ... }, ... }
-	const nestedOpts: Record<string, Record<string, string>> = {};
-	const flatLines: string[] = [];
-
-	const inputLines = input.split("\n");
-
-	for (const rawLine of inputLines) {
-		const trimmed = rawLine.trim();
-
-		// Skip empty, comments, braces
-		if (!trimmed || trimmed === "{" || trimmed === "}" || trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) {
-			lines.push({ original: rawLine, converted: rawLine, status: "unchanged" });
-			flatLines.push(rawLine);
-			continue;
-		}
-
-		// Extract key from "key: value" or "key : value"
-		const keyMatch = trimmed.match(/^["']?(\w+)["']?\s*:/);
-		if (!keyMatch) {
-			lines.push({ original: rawLine, converted: rawLine, status: "unchanged" });
-			flatLines.push(rawLine);
-			continue;
-		}
-
-		const v2Key = keyMatch[1];
-
-		// Check option map
-		const entry = OPTION_MAP.find((e) => e.v2 === v2Key);
-
-		if (entry) {
-			if (entry.v3 === null) {
-				// Removed
-				const commented = rawLine.replace(/^(\s*)/, "$1// [REMOVED] ");
-				lines.push({ original: rawLine, converted: commented, status: "removed", note: entry.note });
-				flatLines.push(commented);
-			} else if (entry.v3.includes(".")) {
-				// Nested plugin option (e.g. "image.uploadUrl")
-				const [plugin, optKey] = entry.v3.split(".", 2);
-				const valueMatch = trimmed.match(/^\w+\s*:\s*(.*?)[\s,]*$/);
-				const value = valueMatch ? valueMatch[1].replace(/,\s*$/, "") : "...";
-				if (!nestedOpts[plugin]) nestedOpts[plugin] = {};
-				nestedOpts[plugin][optKey] = value;
-				const note = entry.note ? ` (${entry.note})` : "";
-				const converted = rawLine.replace(/^(\s*)/, `$1// → ${entry.v3}${note} ... `).replace(/\n$/, "");
-				lines.push({ original: rawLine, converted, status: "converted", note: `→ ${entry.v3}${note}` });
-				flatLines.push(converted);
-			} else if (entry.v3 !== v2Key) {
-				// Simple rename
-				const converted = rawLine.replace(v2Key, entry.v3);
-				const note = entry.note || "Renamed";
-				lines.push({ original: rawLine, converted, status: "converted", note: `→ ${entry.v3} (${note})` });
-				flatLines.push(converted);
-			} else {
-				// Unchanged
-				lines.push({ original: rawLine, converted: rawLine, status: "unchanged" });
-				flatLines.push(rawLine);
-			}
-		} else {
-			// Check event map
-			const eventEntry = EVENT_MAP[v2Key];
-			if (eventEntry !== undefined) {
-				if (eventEntry === null) {
-					const commented = rawLine.replace(/^(\s*)/, "$1// [REMOVED] ");
-					lines.push({ original: rawLine, converted: commented, status: "removed", note: "Event removed in v3" });
-					flatLines.push(commented);
-				} else if (eventEntry !== v2Key) {
-					const converted = rawLine.replace(v2Key, eventEntry);
-					lines.push({ original: rawLine, converted, status: "converted", note: `→ ${eventEntry}` });
-					flatLines.push(converted);
-				} else {
-					lines.push({ original: rawLine, converted: rawLine, status: "unchanged" });
-					flatLines.push(rawLine);
-				}
-			} else {
-				// Unknown
-				lines.push({ original: rawLine, converted: rawLine, status: "unknown" });
-				flatLines.push(rawLine);
-			}
-		}
-	}
-
-	// Build final output: flat lines + nested plugin options
-	let v3Output = flatLines.filter((l) => !l.trim().startsWith("// →")).join("\n");
-
-	if (Object.keys(nestedOpts).length > 0) {
-		const pluginLines = Object.entries(nestedOpts)
-			.map(([plugin, opts]) => {
-				const inner = Object.entries(opts)
-					.map(([k, v]) => `    ${k}: ${v}`)
-					.join(",\n");
-				return `  ${plugin}: {\n${inner}\n  }`;
-			})
-			.join(",\n");
-		v3Output = v3Output.trimEnd() + "\n\n  // ── Plugin options (v3 nested) ──\n" + pluginLines + "\n";
-	}
-
-	return { lines, v3Output };
-}
-
-/** Convert buttonList button names */
-function convertButtonList(input: string): string {
-	let result = input;
-	for (const [v2, v3] of Object.entries(BUTTON_MAP)) {
-		result = result.replace(new RegExp(`\\b${v2}\\b`, "g"), v3);
-	}
-	return result;
-}
+import { OPTION_MAP } from "@/data/v2-to-v3-options";
+import { convertV2Options } from "./_lib/convertV2Options";
 
 export default function MigrationPage() {
 	const t = useTranslations("Migration");
@@ -135,10 +18,7 @@ export default function MigrationPage() {
 
 	const result = useMemo(() => {
 		if (!v2Input.trim()) return null;
-		const processed = convertV2Options(v2Input);
-		// Also convert button names in the output
-		processed.v3Output = convertButtonList(processed.v3Output);
-		return processed;
+		return convertV2Options(v2Input);
 	}, [v2Input]);
 
 	const handleCopy = useCallback(() => {
